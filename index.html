@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ресерч воронки Reels</title>
+<meta name="description" content="Что я нашёл перед планом воронки Reels для Surfside: данные, разбор, генерация, клон, монтаж, публикация">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F2541B'/%3E%3Cpath d='M9 16.5l5 5 9-10' fill='none' stroke='%231B0D06' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F1F3F6;--bg2:#E7EBF0;--card:#FFFFFF;--ink:#0D1626;--ink2:#414D5C;--ink3:#667383;
+  --line:#D3D9E2;--line2:#E5E9EF;--frame:#DDE2E9;
+  --acc:#F2541B;--on-acc:#1B0D06;--acc-ink:#B4380B;--acc-soft:#FDE6DB;
+  --ok:#0C7A4D;--ok-soft:#DBF2E6;--wait:#9A5700;--wait-soft:#FBEACB;
+  --bad:#B42318;--bad-soft:#FBE2DF;--info:#1D4ED8;--info-soft:#DEE7FD;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --fd:'Unbounded','Onest',system-ui,sans-serif;
+  --fb:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --fm:'JetBrains Mono',ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#090E17;--bg2:#0E1521;--card:#121A27;--ink:#EDF1F6;--ink2:#B5C0CD;--ink3:#8A96A6;
+    --line:#283346;--line2:#1C2636;--frame:#1A2331;
+    --acc:#FF6B35;--on-acc:#1B0D06;--acc-ink:#FF8E63;--acc-soft:#3A1D11;
+    --ok:#3DD68C;--ok-soft:#0F2D21;--wait:#F2B144;--wait-soft:#32260C;
+    --bad:#FF7B6E;--bad-soft:#3A1614;--info:#86A8FF;--info-soft:#17233F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#090E17;--bg2:#0E1521;--card:#121A27;--ink:#EDF1F6;--ink2:#B5C0CD;--ink3:#8A96A6;
+  --line:#283346;--line2:#1C2636;--frame:#1A2331;
+  --acc:#FF6B35;--on-acc:#1B0D06;--acc-ink:#FF8E63;--acc-soft:#3A1D11;
+  --ok:#3DD68C;--ok-soft:#0F2D21;--wait:#F2B144;--wait-soft:#32260C;
+  --bad:#FF7B6E;--bad-soft:#3A1614;--info:#86A8FF;--info-soft:#17233F;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--fb);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+.page{overflow-x:clip}
+h1,h2,h3,h4,h5,p,ol,ul,dl,figure,blockquote{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:var(--acc-ink);text-decoration-thickness:1px;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--info);outline-offset:2px;border-radius:8px}
+.mono{font-family:var(--fm);font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:clamp(56px,8vw,104px)}
+.band{background:var(--bg2)}
+.sh{margin-bottom:clamp(28px,4vw,44px);max-width:840px}
+.sn{font:500 13px/1 var(--fm);color:var(--acc-ink);letter-spacing:.06em;display:inline-block;margin-bottom:14px}
+.ans{display:inline-block;margin:0 0 14px 10px;font:500 12px/1 var(--fm);letter-spacing:.04em;padding:6px 9px;border-radius:7px;background:var(--acc);color:var(--on-acc);vertical-align:1px}
+h2{font:600 clamp(25px,3.6vw,40px)/1.12 var(--fd);letter-spacing:-.02em;text-wrap:balance}
+.sh p{margin-top:14px;color:var(--ink2);font-size:18px;max-width:68ch}
+h3{font:700 20px/1.3 var(--fb);letter-spacing:-.01em}
+.h3{margin:clamp(32px,4vw,52px) 0 16px}
+.h3 small{display:block;font:400 15.5px/1.5 var(--fb);color:var(--ink2);letter-spacing:0;margin-top:4px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.prog{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;z-index:30;pointer-events:none}
+
+/* hero */
+.hero{padding-block:clamp(40px,7vw,88px) clamp(40px,6vw,72px);position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(60% 55% at 88% 0%,color-mix(in srgb,var(--acc) 17%,transparent),transparent 70%),linear-gradient(var(--line2) 1px,transparent 1px) 0 0/100% 44px;
+  -webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+.kicker{font:500 12.5px/1.5 var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+h1{font:700 clamp(38px,7.4vw,92px)/.98 var(--fd);letter-spacing:-.035em;margin-top:18px}
+h1 em{font-style:normal;color:var(--acc-ink)}
+.lead{margin-top:22px;font-size:clamp(17px,1.7vw,20px);color:var(--ink2);max-width:64ch}
+.scene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:clamp(28px,4vw,48px)}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sc-head{display:flex;align-items:center;gap:10px;font-weight:600}
+.tag{font:500 12px/1 var(--fm);letter-spacing:.04em;padding:6px 9px;border-radius:7px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.tag-bad{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.tag-ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.chat{display:flex;flex-direction:column;gap:8px;flex:1}
+.msg{max-width:88%;background:var(--bg2);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:14.5px;line-height:1.4;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
+.msg.r{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--info-soft)}
+.msg.hide{opacity:0;transform:translateY(8px) scale(.98)}
+.msg .who{display:block;font:500 11px/1.3 var(--fm);color:var(--ink3);margin-bottom:2px}
+.file{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:500 12px/1 var(--fm);padding:6px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.file svg{width:13px;height:13px}
+.sc-foot{font-size:14px;color:var(--ink2);border-top:1px dashed var(--line);padding-top:12px}
+.sc-foot .mono{font-weight:700;font-size:20px;margin-right:6px}
+.sc-now .sc-foot .mono{color:var(--bad)}
+.sc-next .sc-foot .mono{color:var(--ok)}
+.rq{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;flex:1;display:flex;flex-direction:column;gap:6px}
+.rq-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.rq-no{font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--acc-ink)}
+.rq-ent{font-size:12.5px;color:var(--ink3)}
+.rq-name{font-weight:600}
+.rq-sum{font:700 clamp(24px,3vw,30px)/1.2 var(--fm);letter-spacing:-.02em}
+.rq-eta{margin-top:14px;font-size:14.5px;color:var(--ink2);min-height:2.9em}
+.rq-who{margin-top:auto;padding-top:6px;display:grid;gap:6px;font-size:13.5px;color:var(--ink2)}
+.rq-who li{padding:8px 11px;border-radius:10px;background:var(--card);border:1px solid var(--line2)}
+.rq-who b{color:var(--ink);font-weight:600}
+.trk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:14px}
+.trk li{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:11.5px;line-height:1.25;color:var(--ink3);position:relative}
+.trk li::before{content:"";position:absolute;top:10px;left:-50%;width:100%;height:2px;background:var(--line);transition:background-color .3s var(--ease-out)}
+.trk li:first-child::before{display:none}
+.trk i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--card);position:relative;z-index:1;display:grid;place-items:center;transition:background-color .25s var(--ease-out),border-color .25s var(--ease-out)}
+.trk li.done{color:var(--ink2)}
+.trk li.done i{background:var(--ok);border-color:var(--ok)}
+.trk li.done i::after{content:"";width:9px;height:5px;border:2px solid var(--card);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.trk li.done::before,.trk li.now::before{background:var(--ok)}
+.trk li.now{color:var(--ink);font-weight:600}
+.trk li.now i{border-color:var(--acc);background:var(--acc-soft)}
+.trk li.now i::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--acc);opacity:0;animation:ping 1.6s var(--ease-out) infinite}
+@keyframes ping{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.25);opacity:0}}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.route a{font:500 13.5px/1 var(--fb);padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;transition:border-color .2s ease,background-color .2s ease}
+.route a b{font:500 11px/1 var(--fm);color:var(--acc-ink);margin-right:6px}
+
+/* short answer */
+.thesis .big{font:500 clamp(21px,2.6vw,30px)/1.32 var(--fb);letter-spacing:-.012em;max-width:31em;text-wrap:pretty}
+.thesis mark{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--acc) 40%,transparent) 62%);color:inherit;padding:0 2px}
+.thesis p+p{margin-top:16px;color:var(--ink2);max-width:66ch}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.qa{display:flex;flex-direction:column;gap:10px}
+.qa .q{font:500 12px/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--acc-ink)}
+.qa p{color:var(--ink2);font-size:15.5px;flex:1}
+.qa a{font-weight:600;font-size:15px;text-decoration:none}
+.promise{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.promise>div{padding:20px 22px}
+.promise>div+div{border-left:1px dashed var(--line)}
+.promise b{font:500 12px/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.promise p{margin-top:8px;font-size:15.5px}
+
+/* chain of thoughts */
+.th{display:grid;grid-template-columns:44px minmax(0,1.05fr) minmax(0,1fr);gap:8px 24px;padding:22px 0;border-top:1px solid var(--line);align-items:start}
+.th:last-child{border-bottom:1px solid var(--line)}
+.th-n{font:700 15px/1 var(--fm);color:var(--acc-ink);width:36px;height:36px;border-radius:50%;border:1.5px solid var(--acc);display:grid;place-items:center;background:var(--bg2)}
+.th blockquote{font-size:18px;line-height:1.45;font-weight:500;letter-spacing:-.005em;text-wrap:pretty}
+.th-out{color:var(--ink2);font-size:15.5px}
+.th-out span{display:block;font:500 11.5px/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.th-out a{font-weight:600;white-space:nowrap}
+
+/* assumptions */
+.asm{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.asm-r{display:grid;grid-template-columns:36px minmax(0,1.1fr) minmax(0,1fr);gap:6px 20px;padding:16px 20px;border-top:1px solid var(--line2);align-items:start;font-size:15.5px}
+.asm-r:first-child{border-top:0}
+.asm-r .n{font:500 13px/1.9 var(--fm);color:var(--ink3)}
+.asm-r .if{color:var(--ink2)}
+.asm-r .if b{font-weight:600;color:var(--ink3)}
+
+/* diagrams */
+.fig+.fig{margin-top:22px}
+.fig-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:600;flex-wrap:wrap}
+.dia{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow-x:auto;padding:18px}
+.dia svg{display:block;min-width:780px;width:100%;height:auto}
+figcaption{margin-top:12px;font-size:14.5px;color:var(--ink2);max-width:84ch}
+.dg text{font-family:var(--fb);font-size:12.5px;fill:var(--ink)}
+.dg .t2{font-size:11px;fill:var(--ink3)}
+.dg .tb{font-weight:600}
+.dg .tl{font-size:15px;font-weight:700}
+.dg .dsh{stroke-dasharray:4 4}
+.dg .nd{fill:var(--bg);stroke:var(--line);stroke-width:1.2}
+.dg .nd-acc{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.8}
+.dg .nd-ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.4}
+.dg .ln{stroke:var(--ink3);stroke-width:1.4;fill:none}
+.dg .ln-bad{stroke:var(--bad);stroke-width:1.5;fill:none;stroke-dasharray:5 5}
+.dg .ln-peek{stroke:var(--ink3);stroke-width:1.3;fill:none;stroke-dasharray:1.5 5;stroke-linecap:round}
+.dg .ln-acc{stroke:var(--acc);stroke-width:1.8;fill:none}
+.dg .ln-ok{stroke:var(--ok);stroke-width:1.8;fill:none}
+.dg .flow{stroke-dasharray:5 7}
+.dg .lb{font-size:11px;fill:var(--ink2)}
+.dg .lb-bad{fill:var(--bad)}
+.dg .lb-acc{fill:var(--acc-ink)}
+.dg .lb-ok{fill:var(--ok)}
+.dg .cb{fill:var(--bad-soft)}
+.dg .bub{fill:var(--card);stroke:var(--bad);stroke-opacity:.4}
+.dg .wt{fill:var(--wait-soft);stroke:var(--wait);stroke-width:1.3}
+.dg .wt-h{stroke:var(--wait);stroke-width:1.4;fill:none;stroke-linecap:round}
+.mk{fill:var(--ink3)}.mk-bad{fill:var(--bad)}.mk-acc{fill:var(--acc)}.mk-ok{fill:var(--ok)}
+.lg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;font-size:13.5px;color:var(--ink2)}
+.lg span{display:inline-flex;align-items:center;gap:8px}
+.lg i{width:26px;height:0;border-top:2px solid var(--ink3);display:inline-block}
+.lg i.b{border-top:2px dashed var(--bad)}
+.lg i.p{border-top:2px dotted var(--ink3)}
+.lg i.a{border-top:2px dashed var(--acc)}
+.lg i.w{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--wait);background:var(--wait-soft)}
+
+/* answer 1 */
+.src{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.src .card{padding:18px;font-size:14.5px}
+.src b{display:block;font-size:15.5px;margin:12px 0 4px}
+.src p{color:var(--ink2)}
+.ico{width:34px;height:34px;border-radius:10px;background:var(--acc-soft);color:var(--acc-ink);display:grid;place-items:center}
+.ico svg{width:18px;height:18px}
+.ruler{margin-top:16px}
+.evs{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;font:500 13px/1.3 var(--fm)}
+.evs li{display:flex;align-items:center}
+.evs li+li::before{content:"";width:22px;height:0;border-top:2px dotted var(--ink3);margin:0 8px}
+.evs li span{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.tt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.tt>div{border-left:3px solid var(--wait);padding:2px 0 2px 14px;font-size:14.5px}
+.tt b{font:700 13px/1 var(--fm);color:var(--wait)}
+.tt strong{display:block;margin:4px 0 2px;font-size:15.5px}
+.tt small{color:var(--ink3);font-size:13px;display:block;line-height:1.45}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.roles h4{font:700 17px/1.3 var(--fb);margin-bottom:8px}
+.roles h4 small{display:block;font:500 11.5px/1 var(--fm);color:var(--ink3);letter-spacing:.05em;margin-bottom:6px;text-transform:uppercase}
+.ql li{position:relative;padding:8px 0 8px 22px;border-top:1px solid var(--line2);font-size:15.5px}
+.ql li:first-child{border-top:0}
+.ql li::before{content:"?";position:absolute;left:2px;top:8px;font:700 13px/1.9 var(--fm);color:var(--acc-ink)}
+.note{margin-top:20px;padding:16px 20px;border-left:3px solid var(--acc);background:var(--card);border-radius:0 14px 14px 0;font-size:16px}
+.note b{font-weight:600}
+
+/* demo */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(12px,2vw,22px);box-shadow:0 24px 70px -36px rgba(13,22,38,.45)}
+.demo-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demo-bar .sp{flex:1}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg2);border-radius:12px;padding:3px;gap:2px;max-width:100%}
+.seg button{border:0;background:transparent;color:var(--ink2);font:500 14px/1.2 var(--fb);padding:9px 13px;border-radius:9px;cursor:pointer;min-height:40px;transition:background-color .2s ease,color .2s ease}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(13,22,38,.14)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14.5px/1.2 var(--fb);padding:10px 14px;border-radius:11px;cursor:pointer;min-height:42px;transition:transform .14s var(--ease-out),background-color .2s ease,border-color .2s ease}
+.btn:active{transform:scale(.97)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn-acc{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn-sm{min-height:38px;padding:8px 12px;font-size:13.5px;border-radius:10px}
+.demo-now{margin:14px 0;padding:12px 16px;border-radius:12px;background:var(--acc-soft);font-size:15.5px}
+.demo-now b{color:var(--acc-ink)}
+.demo-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:14px;align-items:start}
+.demo-col{display:grid;gap:14px;min-width:0}
+.win{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);min-width:0}
+.win-h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font:600 13.5px/1.2 var(--fb);background:var(--card)}
+.win-h svg{width:16px;height:16px;color:var(--ink3);flex:none}
+.win-h small{margin-left:auto;font:400 12px/1.2 var(--fb);color:var(--ink3);text-align:right}
+.feed{padding:12px;display:grid;gap:10px;min-height:360px;align-content:start}
+.bc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px}
+.bc.mine{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.bc-to{font:500 11px/1.3 var(--fm);letter-spacing:.05em;color:var(--ink3);text-transform:uppercase;margin-bottom:8px}
+.bc-to b{color:var(--ink);font-weight:700}
+.bc h5{font:700 15px/1.3 var(--fb)}
+.bc .meta{color:var(--ink2);font-size:13.5px;margin-top:2px}
+.bc .sum{font:700 18px/1.3 var(--fm);margin-top:6px}
+.bc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bc .okl{display:flex;gap:8px;align-items:center;color:var(--ok);font-weight:600;font-size:14px}
+.bc .okl svg{width:16px;height:16px;flex:none}
+.bc .thr{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--bg2);font-size:13.5px;color:var(--ink2)}
+.bc .trk{margin-top:12px}
+.bc .eta{margin-top:12px;font-size:14px;color:var(--ink2)}
+.pulse{position:relative}
+.pulse::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:2px solid var(--acc);opacity:0;animation:ping2 1.8s var(--ease-out) infinite;pointer-events:none}
+@keyframes ping2{0%{opacity:.8;transform:scale(.96)}100%{opacity:0;transform:scale(1.06)}}
+.fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:13.5px;margin-top:10px}
+.fields dt{color:var(--ink3)}
+.fields dd{margin:0;font-weight:500}
+.read{display:inline-block;margin-top:8px;font:500 11.5px/1 var(--fm);padding:5px 8px;border-radius:7px;background:var(--info-soft);color:var(--info)}
+.sheet-w{overflow-x:auto}
+table.sheet{border-collapse:collapse;width:100%;min-width:560px;font:400 13px/1.3 var(--fb);background:var(--card)}
+.sheet th,.sheet td{border:1px solid var(--line2);padding:7px 9px;text-align:left;white-space:nowrap;vertical-align:top}
+.sheet td small{display:block;font-size:11.5px;color:var(--ink3);margin-top:1px}
+.sheet th{background:var(--bg2);font:500 11.5px/1.3 var(--fm);color:var(--ink3);letter-spacing:.03em}
+.sheet tr.old td{color:var(--ink3)}
+.sheet td.num{font-variant-numeric:tabular-nums;text-align:right}
+.sheet td.flash,.sheet tr.in td{animation:flash 1.1s var(--ease-out)}
+@keyframes flash{from{background-color:color-mix(in srgb,var(--acc) 38%,transparent)}}
+.cellbtn{border:1px dashed var(--acc);background:transparent;cursor:pointer;display:inline-flex;gap:6px;align-items:center;padding:3px 8px;border-radius:7px;color:var(--acc-ink);font:600 13px/1.3 var(--fb)}
+.st{display:inline-flex;align-items:center;gap:6px}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink3);flex:none}
+.st.ok::before{background:var(--ok)}
+.st.wait::before{background:var(--wait)}
+.sheet-hint{padding:9px 14px;font-size:13px;color:var(--ink2);border-top:1px solid var(--line);background:var(--card)}
+.log{padding:12px 14px;display:grid;gap:6px;font-size:13.5px;max-height:176px;min-height:110px;overflow:auto;align-content:start}
+.log li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px}
+.log time{font:500 12.5px/1.65 var(--fm);color:var(--ink3)}
+.log li.sys{color:var(--ink2)}
+.log li.sys span::before{content:"система · ";color:var(--acc-ink);font-weight:600}
+.log li.empty{display:block;color:var(--ink3)}
+.cnts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card)}
+.cnts div{padding:12px 14px;border-left:1px solid var(--line2)}
+.cnts div:first-child{border-left:0}
+.cnts b{display:block;font:700 21px/1.1 var(--fm)}
+.cnts span{font-size:12.5px;color:var(--ink2);line-height:1.3;display:block;margin-top:5px}
+.demo-end{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--ok-soft);font-size:15.5px}
+.demo-cap{margin-top:14px;font-size:14px;color:var(--ink3);max-width:86ch}
+
+/* демо: чем отличаются варианты */
+.whob{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px}
+.who-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.who-h b{font-weight:600;font-size:14.5px;margin-right:auto}
+.tg{display:inline-flex;align-items:center;font:500 11.5px/1 var(--fm);padding:5px 8px;border-radius:7px;letter-spacing:.02em;white-space:nowrap}
+.tg-hand{background:var(--wait-soft);color:var(--wait)}
+.tg-sys{background:var(--ok-soft);color:var(--ok)}
+.tg-hum{background:var(--bg2);color:var(--ink2)}
+.who5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.who5 li{background:var(--card);border:1px solid var(--line2);border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:13px;line-height:1.35;color:var(--ink2);min-width:0}
+.who5 .s{font:500 11px/1.2 var(--fm);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.who5 li.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+.who5 li.flash{animation:flash 1.2s var(--ease-out)}
+.who-f{margin-top:10px;font-size:13.5px;color:var(--ink2)}
+.gform{display:grid;gap:6px;margin-top:10px}
+.gform div{font-size:11.5px;color:var(--ink3)}
+.gform span{display:block;margin-top:2px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:13.5px}
+.hand-n{margin-top:10px;font-size:13px;color:var(--wait);font-weight:600}
+.chk{margin-top:10px;display:grid;gap:4px;font-size:13px;color:var(--ok)}
+.chk li{display:flex;gap:6px;align-items:center}
+.chk svg{width:14px;height:14px;flex:none}
+.hand{margin-top:10px;display:grid;gap:5px;font-size:13px;color:var(--ink2);counter-reset:h}
+.hand li{counter-increment:h;padding-left:24px;position:relative}
+.hand li::before{content:counter(h);position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;background:var(--wait-soft);color:var(--wait);font:700 10.5px/17px var(--fm);text-align:center}
+.bankp{padding:10px 14px;font-size:13.5px;background:var(--card)}
+.bank-off{color:var(--ink3)}
+.stm{display:grid;gap:6px}
+.stm li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:baseline}
+.stm time{font:500 12.5px/1.5 var(--fm);color:var(--ink3)}
+.stm b{font:700 13px/1.5 var(--fm);white-space:nowrap}
+.stm li.old{color:var(--ink3)}
+.stm li.old b{font-weight:500}
+.stm li.snote{display:block;color:var(--ink3)}
+.stm li.wait{display:block;color:var(--wait);font-weight:600}
+.stm em{grid-column:2/-1;font-style:normal;font-size:12.5px;color:var(--ok);font-weight:600;display:flex;gap:6px;align-items:center}
+.stm em svg{width:14px;height:14px;flex:none}
+.demo-end .btn{margin-top:10px}
+
+/* answer 2 */
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.stp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.stp:nth-child(1){margin-top:66px}.stp:nth-child(2){margin-top:44px}.stp:nth-child(3){margin-top:22px}
+.stp::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--line);transform-origin:0 50%}
+.stp.first{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.stp.first::before{background:var(--acc)}
+.stp .when{font:500 12px/1.3 var(--fm);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.stp .when em{font-style:normal;color:var(--acc-ink)}
+.stp h4{font:700 18px/1.25 var(--fb)}
+.stp p{font-size:14.5px;color:var(--ink2)}
+.stp .get{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:14px}
+.stp .get b{display:block;font:500 11px/1 var(--fm);text-transform:uppercase;letter-spacing:.06em;color:var(--ok);margin-bottom:5px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.selfq h4{font:700 17px/1.3 var(--fb);margin-bottom:8px}
+.selfq p{font-size:15.5px;color:var(--ink2)}
+.vs-w{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+table.vs{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+.vs th,.vs td{padding:14px 18px;text-align:left;vertical-align:top;border-top:1px solid var(--line2)}
+.vs thead th{border-top:0;font:700 17px/1.3 var(--fb)}
+.vs thead small{display:block;font:400 13px/1.4 var(--fb);color:var(--ink3);margin-top:2px}
+.vs tbody th{font:500 11.5px/1.6 var(--fm);color:var(--ink3);letter-spacing:.04em;text-transform:uppercase;width:150px}
+.vs td:nth-child(3),.vs thead th:nth-child(3){background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.pos{margin-top:16px;padding:20px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc)}
+.pos b{font:500 11.5px/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--acc-ink);display:block;margin-bottom:8px}
+.pos p+p{margin-top:10px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.tier{padding:20px 22px;border-left:1px solid var(--line2)}
+.tier:first-child{border-left:0}
+.tier .k{font:700 12.5px/1 var(--fm);color:var(--acc-ink);letter-spacing:.04em}
+.tier h4{margin:8px 0 10px;font:700 17px/1.3 var(--fb)}
+.dots{font-size:14.5px;color:var(--ink2);display:grid;gap:6px}
+.dots li{padding-left:16px;position:relative}
+.dots li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+.seam{margin-top:12px;font-size:15px;color:var(--ink2);display:flex;gap:10px;align-items:flex-start}
+.seam svg{width:18px;height:18px;color:var(--acc-ink);flex:none;margin-top:3px}
+.li li{padding:10px 0 10px 28px;position:relative;border-top:1px solid var(--line2);font-size:15.5px}
+.li li:first-child{border-top:0}
+.li li svg{position:absolute;left:0;top:13px;width:17px;height:17px;color:var(--ink3)}
+.li li b{font-weight:600}
+.keep .li li svg{color:var(--ok)}
+.card>h4{font:700 17px/1.3 var(--fb);margin-bottom:8px}
+
+/* privacy */
+.cipher-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.cipher-top span{font-size:14.5px;color:var(--ink2)}
+.ct-w{overflow-x:auto}
+table.ct{width:100%;border-collapse:collapse;font-size:14.5px;min-width:440px}
+.ct th{font:500 11.5px/1 var(--fm);color:var(--ink3);text-align:left;padding:8px 10px;letter-spacing:.04em;text-transform:uppercase}
+.ct td{padding:11px 10px;border-top:1px solid var(--line2);font-family:var(--fm);font-size:13.5px;white-space:nowrap}
+.ct td:last-child,.ct th:last-child{text-align:right}
+.cmp{position:relative;overflow:hidden;background:#fff;touch-action:pan-y;-webkit-user-select:none;user-select:none;--p:52%;aspect-ratio:1600/936}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cmp .top{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:var(--acc);margin-left:-1px;pointer-events:none}
+.cmp .knob{position:absolute;top:50%;left:var(--p);width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none}
+.cmp .knob svg{width:18px;height:18px}
+.cmp .lab{position:absolute;bottom:10px;font:500 11.5px/1 var(--fm);padding:7px 9px;border-radius:7px;background:rgba(13,22,38,.84);color:#fff;pointer-events:none}
+.cmp .lab.l{left:10px}.cmp .lab.r{right:10px}
+.cmp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:pan-y}
+.cmp:has(input:focus-visible) .knob{outline:3px solid var(--info);outline-offset:2px}
+
+/* metrics */
+.mx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.mx .card{grid-column:span 2}
+.mx .card.w{grid-column:span 3}
+.mx .k{font:500 11.5px/1 var(--fm);color:var(--ink3);letter-spacing:.05em;text-transform:uppercase}
+.mx h4{margin:10px 0 6px;font:700 18px/1.25 var(--fb)}
+.mx p{font-size:14.5px;color:var(--ink2)}
+.mx .goal{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}
+.mx .goal b{font:700 11px/1 var(--fm);color:var(--ok);text-transform:uppercase;letter-spacing:.06em;margin-right:8px}
+
+/* proof */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.facts div{padding:20px;border-left:1px solid var(--line2)}
+.facts div:first-child{border-left:0}
+.facts b{display:block;font:700 clamp(24px,3vw,34px)/1 var(--fd);letter-spacing:-.03em}
+.facts span{display:block;margin-top:10px;font-size:14px;color:var(--ink2);line-height:1.4}
+.feat{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,44px);align-items:center;margin-top:clamp(32px,5vw,64px)}
+.feat.rev{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.feat.rev .frame{order:2}
+.frame{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--frame);box-shadow:0 26px 60px -36px rgba(13,22,38,.55);min-width:0}
+.frame-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;font:500 11.5px/1 var(--fm);color:var(--ink3)}
+.frame-bar i{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.frame-bar span{margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame img,.frame video{display:block;width:100%;height:auto;background:#fff}
+.feat .kick{font:500 12px/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--acc-ink)}
+.feat h3{font:600 clamp(20px,2.3vw,27px)/1.2 var(--fd);letter-spacing:-.02em;margin-top:10px}
+.feat p{margin-top:12px;color:var(--ink2)}
+.feat .dots{margin-top:12px;font-size:15px}
+.phone{max-width:250px;border-radius:26px;border:6px solid var(--ink);overflow:hidden;background:#fff;margin-inline:auto;box-shadow:0 26px 60px -36px rgba(13,22,38,.55)}
+.phone img{display:block;width:100%;height:auto}
+.honest{margin-top:clamp(28px,4vw,48px);font-size:14.5px;color:var(--ink3);max-width:86ch}
+
+/* credits */
+.cred{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cred .card p{font-size:15px;color:var(--ink2)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tools span{font:500 12.5px/1 var(--fm);padding:7px 9px;border-radius:8px;background:var(--bg2);border:1px solid var(--line2)}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kp .card{padding:18px}
+.kp b{font:700 12.5px/1.3 var(--fm);color:var(--acc-ink);display:block}
+.kp p{font-size:14.5px;margin-top:8px;color:var(--ink2)}
+.check{display:grid;gap:0;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.check div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 18px;padding:14px 20px;border-top:1px solid var(--line2);font-size:15px}
+.check div:first-child{border-top:0}
+.check b{font:500 11.5px/1.7 var(--fm);letter-spacing:.05em;text-transform:uppercase}
+.check .y b{color:var(--ok)}.check .n b{color:var(--bad)}
+details.pr{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+details.pr summary{cursor:pointer;padding:18px 22px;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
+details.pr summary::-webkit-details-marker{display:none}
+details.pr summary::after{content:"+";margin-left:auto;font:500 22px/1 var(--fm);color:var(--ink3)}
+details.pr[open] summary::after{content:"−"}
+details.pr summary small{font:400 14px/1.3 var(--fb);color:var(--ink3)}
+.pr ol{padding:0 22px 22px;display:grid;gap:10px;counter-reset:p}
+.pr li{counter-increment:p;padding:12px 14px 12px 48px;position:relative;background:var(--bg);border-radius:12px;font-size:15px}
+.pr li::before{content:counter(p,decimal-leading-zero);position:absolute;left:14px;top:13px;font:500 12.5px/1.6 var(--fm);color:var(--acc-ink)}
+
+/* реальные промпты и их версии */
+.adp{display:flex;flex-direction:column;gap:10px}
+.adp .k{font:500 11.5px/1 var(--fm);letter-spacing:.05em;text-transform:uppercase;color:var(--acc-ink)}
+.adp h4{font:700 18px/1.25 var(--fb)}
+.adp .from{font-size:13.5px;color:var(--ink3)}
+.orig,.ver{padding:11px 13px;border-radius:11px;min-width:0}
+.orig{background:var(--bg);border:1px dashed var(--line);font:500 13px/1.5 var(--fm)}
+.ver{background:var(--acc-soft);font-size:14.5px}
+.orig b,.ver b{display:block;font:500 11px/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}
+.ver dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px}
+.ver dt{font-weight:600}
+.ver dd{margin:0}
+.adp .ft{font-size:13.5px;color:var(--ink3);margin-top:auto}
+.wk{border-top:1px solid var(--line2)}
+.wk div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 20px;padding:11px 0;border-bottom:1px solid var(--line2);font-size:14.5px}
+.wk div:last-child{border-bottom:0;padding-bottom:0}
+.wk span+span{color:var(--ink2)}
+.wk span+span::before{content:"→ ";color:var(--ok);font-weight:700}
+.kp i{display:block;margin-top:6px;font:500 12px/1.45 var(--fm);font-style:normal;color:var(--ink3)}
+
+/* второй взгляд, промпты-постановки */
+.ql li b{font-weight:600}
+.ql li small{display:block;color:var(--ink3);font-size:13px;margin-top:3px}
+.verdict{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-weight:600}
+.hyp{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--ink3)}
+.pp{display:flex;flex-direction:column;gap:10px}
+.pp .k{font:500 11.5px/1 var(--fm);letter-spacing:.05em;text-transform:uppercase;color:var(--acc-ink)}
+.pp h4{font:700 18px/1.25 var(--fb)}
+.pp pre{margin:0;padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);font:400 14.5px/1.55 var(--fb);white-space:pre-wrap;overflow-wrap:anywhere}
+.pp pre b{font-weight:700}
+.pp .ft{font-size:13.5px;color:var(--ink3)}
+
+/* критерии выбора, ввод по шагам, источники приёмов */
+.crit{margin:14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;font-size:15px;color:var(--ink2)}
+.crit b{display:block;color:var(--ink);font:600 15.5px/1.4 var(--fb);letter-spacing:0;text-transform:none;margin:0}
+.roll{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.roll div{padding:18px 20px;border-left:1px solid var(--line2);font-size:14.5px;color:var(--ink2)}
+.roll div:first-child{border-left:0}
+.roll b{display:block;font:700 12.5px/1 var(--fm);color:var(--acc-ink);letter-spacing:.04em;margin-bottom:9px;text-transform:uppercase}
+.col2{display:grid;gap:16px;align-content:start;min-width:0}
+.ptxt{padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);font-size:14.5px;line-height:1.55;display:grid;gap:11px}
+.ptxt b{font-weight:700}
+.ptxt i{display:block;margin-top:3px;font:500 12px/1.45 var(--fm);font-style:normal;color:var(--ink3)}
+.srcs b{color:var(--ink2)}
+.oq{display:block;font:500 13px/1.5 var(--fm);margin-bottom:4px}
+.method{margin-bottom:26px}
+
+/* установки в «Как я думал», источники приёмов */
+.th-p b{display:block;font:700 18px/1.3 var(--fb);letter-spacing:-.005em;margin-bottom:8px}
+.th-p p{padding:11px 14px;border-radius:11px;background:var(--card);border:1px solid var(--line);font-size:15.5px;line-height:1.5}
+.th-p .k{display:block;font:500 11px/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
+.sl li{padding:11px 0;border-top:1px solid var(--line2);font-size:14.5px;color:var(--ink2)}
+.sl li:first-child{border-top:0;padding-top:0}
+.sl li:last-child{padding-bottom:0}
+.sl b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+
+/* links, plan */
+.lk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 36px}
+.lk h4{font:500 12px/1 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.lk li{padding:9px 0;border-top:1px solid var(--line2);font-size:15px}
+.lk li small{display:block;color:var(--ink3);font-size:13px;margin-top:1px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.days .card{padding:16px}
+.days b{font:700 12px/1 var(--fm);color:var(--acc-ink);letter-spacing:.05em;text-transform:uppercase}
+.days strong{display:block;margin-top:8px;font-size:15.5px;line-height:1.3}
+.days p{margin-top:6px;font-size:14px;color:var(--ink2)}
+.fin{margin-top:clamp(28px,4vw,48px);font:500 clamp(20px,2.4vw,28px)/1.35 var(--fb);letter-spacing:-.012em;max-width:30em;text-wrap:pretty}
+.foot{padding-block:28px 40px;font-size:13.5px;color:var(--ink3);border-top:1px solid var(--line)}
+
+/* responsive */
+@media (max-width:1000px){.src{grid-template-columns:repeat(2,minmax(0,1fr))}.stairs{grid-template-columns:repeat(2,minmax(0,1fr))}.stp:nth-child(n){margin-top:0}}
+@media (max-width:900px){
+  .demo-grid,.cred,.feat,.feat.rev{grid-template-columns:minmax(0,1fr)}
+  .feat.rev .frame{order:0}
+  .tt,.kp,.days{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .who5{grid-template-columns:minmax(0,1fr)}
+  .who5 li{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .who5 .s{flex:0 0 132px}
+  .mx .card,.mx .card.w{grid-column:span 3}
+}
+@media (max-width:860px){
+  .g3,.two,.tiers,.roles,.crit{grid-template-columns:minmax(0,1fr)}
+  .roll{grid-template-columns:repeat(2,minmax(0,1fr))}.roll div:nth-child(3){border-left:0}.roll div:nth-child(n+3){border-top:1px solid var(--line2)}
+  .tier{border-left:0;border-top:1px solid var(--line2)}.tier:first-child{border-top:0}
+  .th{grid-template-columns:44px minmax(0,1fr)}.th-out{grid-column:2}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line2)}
+}
+@media (max-width:760px){
+  .scene,.promise,.lk{grid-template-columns:minmax(0,1fr)}
+  .promise>div+div{border-left:0;border-top:1px dashed var(--line)}
+  .asm-r{grid-template-columns:28px minmax(0,1fr)}.asm-r .if{grid-column:2}
+  .check div{grid-template-columns:minmax(0,1fr)}
+  .wk div{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .src,.stairs,.tt,.kp,.days,.roll{grid-template-columns:minmax(0,1fr)}
+  .roll div{border-left:0}.roll div+div{border-top:1px solid var(--line2)}
+  .mx .card,.mx .card.w{grid-column:span 6}
+  .cnts{grid-template-columns:repeat(2,minmax(0,1fr))}.cnts div:nth-child(3){border-left:0}.cnts div:nth-child(n+3){border-top:1px solid var(--line2)}
+  .th{gap:8px 14px}.th blockquote{font-size:17px}
+  .trk li{font-size:10.5px}
+}
+
+/* motion */
+@media (hover:hover) and (pointer:fine){
+  .route a:hover{border-color:var(--acc);background:var(--acc-soft)}
+  .btn:hover{border-color:var(--ink3)}
+  .btn-acc:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 88%,var(--ink))}
+  .seg button:hover{color:var(--ink)}
+  .cellbtn:hover{background:var(--acc-soft)}
+}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes fade{from{opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-24}}
+@keyframes dash2{to{stroke-dashoffset:-20}}
+@keyframes fill{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:no-preference){
+  :root{scroll-behavior:smooth}
+  .rv.in{animation:rise .7s var(--ease-out) both;animation-delay:calc(var(--i,0)*70ms)}
+  .bc.in,.ub.in,.sysline.in,.log li.in,.stm li.in{animation:pop .32s var(--ease-out) both}
+  .dia.live .flow{animation:dash 1.1s linear infinite}
+  .dia.live .ln-bad{animation:dash2 1.2s linear infinite}
+  .stairs.in .stp::before{background:var(--acc);animation:fill .6s var(--ease-out) both;animation-delay:calc(var(--i,0)*180ms + 200ms)}
+}
+@media (prefers-reduced-motion:reduce){
+  .trk li.now i::before,.pulse::after{animation:none}
+  .bc.in,.ub.in,.sysline.in,.log li.in,.stm li.in{animation:fade .2s ease both}
+  .msg{transition:none}
+}
+</style>
+<style>
+details.more{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+details.more>summary{cursor:pointer;padding:18px 22px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"+";margin-left:auto;font:500 22px/1 var(--fm);color:var(--ink3)}
+details.more[open]>summary::after{content:"\2212"}
+.more-in{padding:0 22px 22px}
+.more-in>h3.h3:first-child{margin-top:4px}
+#more .sn{color:var(--ink3)}
+/* демо: подписи переключателей, окно формы, отказ и вопрос, автопоказ */
+.demo-bar{align-items:flex-end}
+.segw{display:grid;gap:6px;min-width:0}
+.seg-l{font:500 11.5px/1 var(--fm);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.win-h span{min-width:0}
+.feed-note{padding:8px 14px;font-size:12.5px;line-height:1.4;color:var(--ink3);border-bottom:1px solid var(--line2);background:var(--card)}
+.ub{justify-self:end;max-width:88%;background:var(--info-soft);border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:14px;line-height:1.4}
+.ub .who{display:block;font:500 11px/1.3 var(--fm);color:var(--ink3);margin-bottom:2px}
+.sysline{font-size:13px;line-height:1.45;color:var(--ink2);padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--card)}
+.bc .nol{display:flex;gap:8px;align-items:center;color:var(--bad);font-weight:600;font-size:14px}
+.bc .nol svg{width:16px;height:16px;flex:none}
+.st.bad::before{background:var(--bad)}
+.muted-s{color:var(--ink3);font-weight:400;font-size:12.5px}
+.auto-press{outline:3px solid var(--acc);outline-offset:3px}
+.bc .trk li{font-size:11px}
+.sheet td:last-child{white-space:normal;min-width:118px}
+@media (max-width:560px){
+  details.more>summary{padding:16px}
+  .more-in{padding:0 14px 16px}
+  .bc .trk li{font-size:10px}
+  .bc .trk li.now{font-weight:500}
+}
+</style>
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="prog" aria-hidden="true"></div>
+<div class="page" lang="ru">
+
+<header class="hero"><div class="wrap">
+  <p class="kicker">Ресерч к тестовому · воронка Reels для Surfside</p>
+  <h1>Что я нашёл<br><em>перед планом</em></h1>
+  <p class="lead">Ресерч по каждому шагу воронки: откуда брать данные, как считать залёт, чем разбирать видео, на чём собирать ролики и как публиковать без бана. Всё проверено 2 декабря 2026, у каждого факта ссылка. План и демо: <a href="https://amo808.github.io/reels-funnel/" target="_blank" rel="noopener">amo808.github.io/reels-funnel</a></p>
+  <nav class="route" aria-label="Содержание">
+    <a href="#short"><b>01</b>Коротко</a>
+    <a href="#changed"><b>02</b>Что изменилось</a>
+    <a href="#stages"><b>03</b>По этапам</a>
+    <a href="#oss"><b>04</b>Open source</a>
+    <a href="#community"><b>05</b>Сообщество</a>
+    <a href="#links"><b>+</b>Ссылки</a>
+  </nav>
+</div></header>
+<section id="short" class="band"><div class="wrap">
+<div class="sh"><span class="sn">01</span><h2>Коротко</h2></div>
+<ul class="li"><li>Залёт считаю по самому аккаунту: просмотры ролика делю на медиану его последних Reels. Так делает вся отрасль, расходятся только окно и порог. Ступени: 3x стоит посмотреть, 5x изучать, 10x вирусный</li><li>Данные чужих Reels удобнее всего брать через Apify: оплата за результат, есть поиск и мониторинг. Пересылки чужих роликов официальный API не отдаёт совсем, у сборщиков это поле в 2026 году месяцами пропадало, поэтому система живёт без него</li><li>Видео целиком со звуком через обычный API на декабрь принимает только Gemini. Разбор одного Reel стоит около $0.01-0.05. Для других моделей нужен путь «кадры плюс расшифровка»</li><li>Ролики собираю из реальных съёмок отеля. Генерация нужна только для движения на фото и для Асира: в отрасли уже был скандал с ИИ-видео отелей с несуществующими удобствами</li><li>Для Асира лучший по слепой арене вариант это двойник HeyGen Avatar 6, около $3 за 30 секунд. Запасной путь: липсинк его настоящего видео, $1.5-4 за 30 секунд</li><li>Монтаж делается кодом: ffmpeg для склейки и звука, HyperFrames для титров. Готового сервиса «нашёл, разобрал, собрал из своих съёмок, выложил» нет, его собирают из частей</li><li>Публикация только через официальный API. С осени 2026 новые приложения Meta идут через Unified Login, поэтому проще сервис с уже одобренным приложением: Upload-Post или Zernio</li></ul>
+</div></section>
+<section id="changed"><div class="wrap">
+<div class="sh"><span class="sn">02</span><h2>Что изменилось к декабрю 2026</h2><p>Что из прошлогодних гайдов уже не работает.</p></div>
+<div class="sheet-w"><table class="sheet"><thead><tr><th>Что</th><th>Как сейчас</th><th>Источник</th></tr></thead><tbody><tr><td>Veo 3.1</td><td>В Gemini API отключена 22 октября 2026</td><td><a href="https://discuss.ai.google.dev/t/request-allowlist-access-for-veo-3-1-image-to-video-with-the-account-owners-own-likeness-consented-adult-project-gen-lang-client-03168333/186494" target="_blank" rel="noopener">форум Google AI</a></td></tr><tr><td>Sora</td><td>Закрыта, генерация лиц выключена с 24 сентября 2026</td><td><a href="https://www.axios.com/2026/03/24/openai-discontinue-sora-video-app" target="_blank" rel="noopener">Axios</a></td></tr><tr><td>Метка AI</td><td>Ставится параметром is_ai_generated при публикации через API</td><td><a href="https://developers.facebook.com/documentation/instagram-platform/changelog" target="_blank" rel="noopener">Instagram Platform, changelog</a></td></tr><tr><td>Новые приложения Meta</td><td>Только Instagram API with Unified Login: Facebook Login for Business, приложение в business portfolio</td><td><a href="https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/eligibility-and-troubleshooting.md" target="_blank" rel="noopener">документация Meta</a></td></tr><tr><td>Пересылки чужих Reels</td><td>Официально не отдаются. У Apify поле sharesCount платное и отсутствовало примерно с 22 января до октября 2026</td><td><a href="https://apify.com/apify/instagram-reel-scraper/changelog.md" target="_blank" rel="noopener">changelog Apify</a></td></tr><tr><td>media_url</td><td>С 30 июля 2026 может не приходить (лицензионная музыка или запрет скачивания), нужен запасной путь через permalink или thumbnail_url</td><td><a href="https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media" target="_blank" rel="noopener">IG Media reference</a></td></tr><tr><td>Просмотры</td><td>Официальный view_count с 22 апреля 2026 включает Facebook и платные показы, сборщики отдают другое число</td><td><a href="https://developers.facebook.com/documentation/instagram-platform/changelog" target="_blank" rel="noopener">Instagram Platform, changelog</a></td></tr></tbody></table></div>
+</div></section>
+<section id="stages" class="band"><div class="wrap">
+<div class="sh"><span class="sn">03</span><h2>По этапам воронки</h2></div>
+<h3 class="h3">Данные Instagram</h3><div class="sheet-w"><table class="sheet"><thead><tr><th>Источник</th><th>Что даёт</th><th>Цена</th><th>Риск</th></tr></thead><tbody><tr><td><a href="https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media" target="_blank" rel="noopener">Business Discovery, официальный</a></td><td>просмотры, лайки, комментарии чужих профессиональных аккаунтов</td><td>бесплатно</td><td>нет пересылок, не ищет аккаунты</td></tr><tr><td><a href="https://apify.com/apify/instagram-reel-scraper" target="_blank" rel="noopener">Apify</a></td><td>поиск, мониторинг, пересылки за надбавку $0.006 за ролик</td><td>около $18-45 в месяц на 50 аккаунтов</td><td>пересылки месяцами пропадали</td></tr><tr><td><a href="https://hikerapi.com/pricing" target="_blank" rel="noopener">HikerAPI</a></td><td>самый полный набор полей, разбивка Instagram и Facebook</td><td>от $0.0006 за запрос</td><td>тарифы в разных источниках расходятся <b>(не проверено)</b></td></tr><tr><td><a href="https://docs.scrapecreators.com/v1/instagram/user/reels" target="_blank" rel="noopener">ScrapeCreators</a></td><td>просмотры без Facebook</td><td>единицы долларов в месяц</td><td>нет пересылок</td></tr></tbody></table></div><p class="note">Расчёт: 50 аккаунтов × 12 Reels × 30 дней = 18 000 Reels в месяц. Самый дорогой разумный вариант около $150 в месяц, если брать пересылки только для кандидатов, $45-60.</p>
+<h3 class="h3">Как считать залёт</h3><ul class="li"><li>Ролику больше 48 часов, просмотры не ниже 3 медиан зрелых Reels того же аккаунта. 5x для авторазбора, 10x вирусный. <a href="https://1of10.com/blog/viral-youtube-video-ideas-outlier-method/" target="_blank" rel="noopener">метод outlier</a></li><li>Медиана, а не среднее: один старый вирусный ролик не поднимает планку</li><li>Накрутка: у органически залетевших Reels доля лайков на просмотр не падает, у проплаченных и ботовых падает в разы. Отбрасываю ролики, где реакция на просмотр втрое ниже нормы аккаунта. Публичных числовых порогов никто не публикует, это моё правило</li><li>Instagram сам называет главные сигналы: время просмотра, лайки на охват и пересылки на охват. Комментарии далеко не главный сигнал</li><li>Медиану и залёт считаю по одному источнику: просмотры из официального API и из сборщиков несравнимы</li></ul>
+<h3 class="h3">Разбор видео</h3><ul class="li"><li>Gemini принимает видео целиком со звуком через File API, по умолчанию 1 кадр в секунду плюс звук. Для новых проектов Google советует Gemini 4 Hydrogen. <a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">модели Gemini</a></li><li>Разбор одного Reel около $0.01-0.05. Точный расход токенов на секунду видео <b>(не проверено)</b></li><li>OpenAI и Claude по документации видеофайлы не принимают, для них путь «кадры плюс расшифровка». <a href="https://github.com/openai/openai-node/issues/1778" target="_blank" rel="noopener">issue openai-node</a></li><li>Таймкоды склеек у модели брать нельзя: шоты в Reels часто короче секунды. Склейки находит ffmpeg, а модель объясняет, почему ролик залетел. Хук разбираю отдельным проходом по первым 5 секундам</li></ul>
+<h3 class="h3">Генерация</h3><ul class="li"><li>Реальный выбор для оживления фото в 9:16: Kling 4.0, MiniMax H3, Gemini Omni 1.2 Flash, Wan 3.0, Seedance 2.5. Цена от $0.07 до $1.16 за секунду</li><li>Беру Kling 4.0 через fal, $0.157 за секунду: сильнее в движении и управлении. Seedance 2.5 реалистичнее, Kling иногда даёт «пластик». <a href="https://fal.ai/learn/tools/how-to-use-kling-4-0" target="_blank" rel="noopener">fal, Kling 4.0</a></li><li>Рабочее правило брендов: начинать с реального фото и проверять, узнает ли гость место по приезде</li><li>У Midjourney Video официального API нет, Veo 3.1 и Sora выключены</li></ul>
+<h3 class="h3">Асир</h3><div class="sheet-w"><table class="sheet"><thead><tr><th>Способ</th><th>Цена</th><th>Плюсы</th><th>Минусы</th></tr></thead><tbody><tr><td><a href="https://developers.heygen.com/docs/avatar-from-video.md" target="_blank" rel="noopener">HeyGen Avatar 6, двойник</a></td><td>создание $2.13, видео около $0.10 за секунду</td><td>первое место в слепой арене персональных аватаров, ноябрь 2026. API без подписки</td><td>нужно видео-согласие Асира, ссылка живёт 24 часа</td></tr><tr><td><a href="https://sync.so/docs/models/lipsync" target="_blank" rel="noopener">Sync lipsync-2 и sync-3</a></td><td>$1.5-4 за 30 секунд</td><td>настоящее видео, меняются только губы</td><td>нужен подходящий исходник</td></tr><tr><td>HeyGen Precision, липсинк</td><td>$1.74 за минуту</td><td>тот же кабинет HeyGen</td><td>с Sync по качеству не сравнивал <b>(не проверено)</b></td></tr><tr><td><a href="https://github.com/MeiGen-AI/InfiniteTalk" target="_blank" rel="noopener">InfiniteTalk, open source</a></td><td>свой GPU</td><td>бесплатно, Apache-2.0</td><td>нужны GPU и настройка, в дни теста не укладывается</td></tr></tbody></table></div><p class="note">Higgsfield смотрел: это агрегатор 50+ чужих моделей, своего двойника по API нет, условия по правам на лицо переписывали дважды, 23 и 26 июля 2026. У Synthesia персональные аватары в API не работают.</p>
+<h3 class="h3">Монтаж</h3><ul class="li"><li>ffmpeg режет и склеивает настоящий материал, выравнивает громкость, вшивает субтитры. <a href="https://github.com/kajisho5/ffmpeg-skill" target="_blank" rel="noopener">ffmpeg-skill</a></li><li><a href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener">HyperFrames</a> (Apache-2.0, 94 тыс. звёзд, релизы каждый день) рендерит титры из HTML. Remotion зрелый, но компаниям от 4 человек нужна платная лицензия</li><li><a href="https://github.com/JuneYaooo/rea-video" target="_blank" rel="noopener">rea-video</a> раскладывает чужой ролик по шотам в VIDEO.md плюс план ремейка. Готовые «клонеры» тянут к точной копии вместе с чужим звуком, поэтому беру только разбор</li><li><a href="https://github.com/nexu-io/openmotion" target="_blank" rel="noopener">OpenMotion</a>: студия поверх HyperFrames 0.9.7 с облачным MCP. Продукту две недели, публикации в Instagram нет, в конвейер без человека не ставлю. Беру идею монтажного листа</li></ul>
+<h3 class="h3">Скиллы для видео, которые сейчас обсуждают</h3><div class="sheet-w"><table class="sheet"><thead><tr><th>Скилл</th><th>Звёзды</th><th>Что делает</th><th>Для отеля</th></tr></thead><tbody><tr><td><a href="https://github.com/bangtutorial/bang-motion" target="_blank" rel="noopener">Bang Motion</a></td><td>3 413</td><td>кинетический текст, открывашки, промо</td><td>подходит: титры поверх реальных кадров</td></tr><tr><td><a href="https://github.com/Alisa0808/vox-director" target="_blank" rel="noopener">Vox Director</a></td><td>3 357</td><td>коллажная объяснялка в стиле Vox, работает на платном Atlas Cloud</td><td>нет: ролик целиком из графики</td></tr><tr><td><a href="https://github.com/alchaincyf/huashu-art-motion" target="_blank" rel="noopener">Huashu Art Motion</a></td><td>8 117</td><td>оживляет картинки в 35 художественных стилях</td><td>нет: гость не узнает место</td></tr><tr><td><a href="https://github.com/alchaincyf/huashu-motion" target="_blank" rel="noopener">Huashu Motion</a></td><td>3 405</td><td>промо-ролики продукта, сам пишет музыку</td><td>нет: про продукт, не про место</td></tr><tr><td><a href="https://github.com/cloveric/claude-drawing-skill" target="_blank" rel="noopener">Claude Drawing</a></td><td>520</td><td>рисует кодом в 83 стилях</td><td>только как редкий формат</td></tr></tbody></table></div><p class="note">Звёзды на 2 декабря 2026. Сами скиллы я не запускал, оценка по описаниям.</p>
+<h3 class="h3">Публикация и бан</h3><ul class="li"><li>Официальный путь стал богаче: trial reels, метка AI, Audio API. <a href="https://developers.facebook.com/docs/instagram-platform/content-publishing" target="_blank" rel="noopener">публикация через API</a></li><li>В тестовый аккаунт без App Review можно публиковать, если он добавлен как Instagram Tester. Видны ли такие Reels публично в Development mode <b>(не проверено)</b>, проверяю в первый день</li><li>Сервисы с одобренным приложением Meta снимают сразу Unified Login, Development mode и хостинг видео: <a href="https://docs.upload-post.com/" target="_blank" rel="noopener">Upload-Post</a> или <a href="https://docs.zernio.com/guides/connecting-accounts" target="_blank" rel="noopener">Zernio</a>. Владелец подключает аккаунт по ссылке, пароль не нужен</li><li>Статистика: просмотры, охват, лайки, комментарии, пересылки и сохранения по каждому ролику, подписчики через followers_count. Данные могут опаздывать до 48 часов</li><li>Instagram в 2026 году режет не ИИ как таковой, а неоригинальный контент и перезаливы. Поэтому только свои кадры и музыка с коммерческой лицензией. <a href="https://elevenlabs.io/eleven-music-model-specific-terms" target="_blank" rel="noopener">условия ElevenLabs Music</a></li><li>Библиотеки на приватном API (instagrapi и подобные) сами предупреждают о блокировках, их не беру</li></ul>
+</div></section>
+<section id="oss"><div class="wrap">
+<div class="sh"><span class="sn">04</span><h2>Open source: что брать</h2><p>Прогнал 80 поисковых запросов по GitHub, вышло 1 413 репозиториев. Живые конвейеры почти все делают ролики из стоков и не публикуют в Instagram, их читаю ради архитектуры.</p></div>
+<div class="sheet-w"><table class="sheet"><thead><tr><th>Репозиторий</th><th>Звёзды</th><th>Лицензия</th><th>Роль</th><th>Решение</th></tr></thead><tbody><tr><td><a href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener">heygen-com/hyperframes</a></td><td>94 444</td><td>Apache-2.0</td><td>рендер титров</td><td>беру</td></tr><tr><td><a href="https://github.com/JuneYaooo/rea-video" target="_blank" rel="noopener">JuneYaooo/rea-video</a></td><td>15 552</td><td>Apache-2.0</td><td>разбор видео</td><td>беру подход</td></tr><tr><td><a href="https://github.com/bradautomates/claude-video" target="_blank" rel="noopener">bradautomates/claude-video</a></td><td>22 442</td><td>MIT</td><td>разбор видео</td><td>кандидат</td></tr><tr><td><a href="https://github.com/m-bain/whisperX" target="_blank" rel="noopener">m-bain/whisperX</a></td><td>26 401</td><td>BSD-2-Clause</td><td>расшифровка</td><td>беру</td></tr><tr><td><a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp/yt-dlp</a></td><td>212 315</td><td>Unlicense</td><td>скачивание</td><td>беру</td></tr><tr><td><a href="https://github.com/apify/apify-mcp-server" target="_blank" rel="noopener">apify/apify-mcp-server</a></td><td>18 896</td><td>MIT</td><td>сбор данных</td><td>беру</td></tr><tr><td><a href="https://github.com/browser-use/video-use" target="_blank" rel="noopener">browser-use/video-use</a></td><td>31 840</td><td>MIT</td><td>монтаж из съёмки</td><td>кандидат</td></tr><tr><td><a href="https://github.com/kajisho5/ffmpeg-skill" target="_blank" rel="noopener">kajisho5/ffmpeg-skill</a></td><td>13 552</td><td>MIT</td><td>монтаж</td><td>по желанию</td></tr><tr><td><a href="https://github.com/gitroomhq/postiz-content-skills" target="_blank" rel="noopener">gitroomhq/postiz-content-skills</a></td><td>91</td><td>MIT</td><td>конвейер с двойником</td><td>изучить первым</td></tr><tr><td><a href="https://github.com/MeiGen-AI/InfiniteTalk" target="_blank" rel="noopener">MeiGen-AI/InfiniteTalk</a></td><td>8 510</td><td>Apache-2.0</td><td>аватар</td><td>только с GPU</td></tr><tr><td><a href="https://github.com/resemble-ai/chatterbox" target="_blank" rel="noopener">resemble-ai/chatterbox</a></td><td>28 347</td><td>MIT</td><td>клон голоса</td><td>кандидат</td></tr><tr><td><a href="https://github.com/OpenBMB/VoxCPM" target="_blank" rel="noopener">OpenBMB/VoxCPM</a></td><td>43 482</td><td>Apache-2.0</td><td>клон голоса</td><td>кандидат</td></tr><tr><td><a href="https://github.com/remotion-dev/remotion" target="_blank" rel="noopener">remotion-dev/remotion</a></td><td>77 196</td><td>Remotion License</td><td>рендер</td><td>альтернатива, платно для компаний</td></tr><tr><td><a href="https://github.com/nexu-io/openmotion" target="_blank" rel="noopener">nexu-io/openmotion</a></td><td>18 266</td><td>Apache-2.0</td><td>пересборка по образцу</td><td>идеи</td></tr><tr><td><a href="https://github.com/harry0703/MoneyPrinterTurbo" target="_blank" rel="noopener">harry0703/MoneyPrinterTurbo</a></td><td>147 214</td><td>MIT</td><td>конвейер из стоков</td><td>идеи</td></tr><tr><td><a href="https://github.com/subzeroid/instagrapi" target="_blank" rel="noopener">subzeroid/instagrapi</a></td><td>7 221</td><td>не указана</td><td>приватный API</td><td>не брать</td></tr><tr><td><a href="https://github.com/bytedance/LatentSync" target="_blank" rel="noopener">bytedance/LatentSync</a></td><td>6 366</td><td>Apache-2.0</td><td>липсинк</td><td>не брать, 17 месяцев без обновлений</td></tr></tbody></table></div>
+</div></section>
+<section id="community" class="band"><div class="wrap">
+<div class="sh"><span class="sn">05</span><h2>Что говорят в сообществе</h2></div>
+<ul class="li"><li>Типовая цепочка: сборщик Apify, расшифровка и разбор хука моделью, таблица, генерация, сервис постинга, цикл по метрикам</li><li>За осень 2026 центр сместился с шаблонов n8n на Claude Code со скиллами и MCP. Ролики про монтаж через Claude собирают сотни тысяч просмотров, новые n8n-шаблоны почти не смотрят</li><li>Видеомодели реальны, но дороги и всё ещё узнаваемы как ИИ. ИИ-инфлюенсеры и агенты на VPS для этой задачи скорее шум</li><li>Готового сервиса под задачу целиком нет. Ближе всех Revid, Creatify, Predis и Syllaby, но никто не делает вместе подбор аккаунтов, разбор причин залёта, личный клон и страницу результатов</li></ul>
+</div></section>
+<section id="links"><div class="wrap">
+<div class="sh"><span class="sn">+</span><h2>Ссылки</h2><p>Цифры и цены проверены 2 декабря 2026.</p></div>
+<ul class="li"><li><a href="https://developers.facebook.com/docs/instagram-platform/content-publishing" target="_blank" rel="noopener">Instagram Platform: публикация</a></li><li><a href="https://developers.facebook.com/documentation/instagram-platform/changelog" target="_blank" rel="noopener">Instagram Platform: changelog</a></li><li><a href="https://apify.com/apify/instagram-reel-scraper" target="_blank" rel="noopener">Apify Instagram Reel Scraper</a></li><li><a href="https://hikerapi.com/pricing" target="_blank" rel="noopener">HikerAPI, цены</a></li><li><a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener">Gemini, модели</a></li><li><a href="https://fal.ai/learn/tools/how-to-use-kling-4-0" target="_blank" rel="noopener">fal, Kling 4.0</a></li><li><a href="https://developers.heygen.com/docs/avatar-consent.md" target="_blank" rel="noopener">HeyGen, согласие на двойника</a></li><li><a href="https://blog.segmind.com/heygen-avatar-6-guide-real-api-tests-costs-and-gotchas/" target="_blank" rel="noopener">HeyGen Avatar 6: тесты и цены</a></li><li><a href="https://sync.so/docs/models/lipsync" target="_blank" rel="noopener">Sync, липсинк</a></li><li><a href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener">HyperFrames</a></li><li><a href="https://github.com/JuneYaooo/rea-video" target="_blank" rel="noopener">rea-video</a></li><li><a href="https://docs.upload-post.com/" target="_blank" rel="noopener">Upload-Post</a></li><li><a href="https://docs.zernio.com/guides/connecting-accounts" target="_blank" rel="noopener">Zernio</a></li><li><a href="https://arena.ai/leaderboard/image-to-video" target="_blank" rel="noopener">Арена image-to-video</a></li></ul>
+</div></section>
+</body>
+</html>
